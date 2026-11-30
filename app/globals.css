@@ -1,0 +1,349 @@
+@layer theme, base, antd, components, utilities;
+
+@import "tailwindcss";
+
+/* ==========================================================================
+   DESIGN TOKENS — Lumie.nails (xem docs/REQUIREMENTS.md mục 9 & 13)
+   Tỉ lệ màu 70 – 20 – 10: trắng/kem · đen mực · hồng phấn (chỉ để điểm)
+   ========================================================================== */
+:root {
+  --ink: #111111;
+  --paper: #ffffff;
+  --cream: #faf6f0;
+  --line: #efe8dc;
+  --blush: #f4d9dc;
+  /* blush-deep: 2.15:1 trên trắng → CHỈ dùng làm nền (chữ ink) hoặc hoạ tiết trang trí, không làm chữ/icon mang nghĩa */
+  --blush-deep: #d9a3aa;
+  /* rose: hồng trầm cho CHỮ hồng trên nền sáng — 5.12:1 trắng / 4.76:1 kem */
+  --rose: #9e5a64;
+  --muted: #6b6b6b;
+  /* line-strong: viền control tương tác (input, chip chọn) — 3.63:1 trên trắng */
+  --line-strong: #8e857a;
+
+  /* Soft UI Evolution: bóng nhiều lớp, mềm hơn flat, rõ hơn neumorphism */
+  --shadow-soft: 0 1px 2px rgba(17, 17, 17, 0.04), 0 4px 14px -4px rgba(17, 17, 17, 0.08);
+  --shadow-soft-lg: 0 2px 4px rgba(17, 17, 17, 0.04), 0 18px 40px -16px rgba(17, 17, 17, 0.18);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
+  --color-line: var(--line);
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+  --color-muted: var(--muted);
+  --color-rose: var(--rose);
+  --color-line-strong: var(--line-strong);
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-soft-lg: var(--shadow-soft-lg);
+
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+/* Màn hình lớn: phóng nhẹ cỡ gốc (rem) để toàn bộ khoảng cách, chữ và
+   khung nội dung giãn theo – tránh khoảng trống thừa hai bên. */
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+/* Từ 1600px: 16px → 22px ở 2560px, tăng tuyến tính theo bề ngang */
+@media (min-width: 1600px) {
+  html {
+    font-size: calc(16px + (100vw - 1600px) * 0.00625);
+  }
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Chặn tràn ngang (vd. phần tử data-reveal="left/right" đang dịch ra ngoài trước khi hiện)
+   – dùng clip thay vì hidden để không tạo vùng cuộn mới, không làm hỏng position: sticky */
+html,
+body {
+  overflow-x: clip;
+}
+
+* {
+  border-color: var(--line);
+}
+
+::selection {
+  background: var(--blush);
+  color: var(--ink);
+}
+
+/* Accessible & Ethical: focus ring 3px rõ ràng cho bàn phím (không hiện khi bấm chuột) */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Trên khối nền đen (Đánh giá, lightbox) đổi vòng focus sang hồng phấn — 14.2:1 */
+:where(.bg-ink, [role='dialog']) :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--blush);
+}
+
+/* Ô nhập liệu: focus bằng viền + vòng mềm thay outline */
+:where(input, select, textarea):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blush), 0 0 0 4px var(--ink);
+}
+
+/* Link "Bỏ qua tới nội dung" — chỉ hiện khi dùng phím Tab */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 9999px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  transition: transform 0.2s ease-out;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Không để 1 chữ rớt một mình xuống dòng cuối (kết hợp lib/typography.ts → nw()) */
+p,
+li,
+dd,
+dt,
+label,
+blockquote,
+figcaption,
+small {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+/* ==========================================================================
+   UTILITIES DÙNG CHUNG
+   ========================================================================== */
+
+/* Khung nội dung: theo rem nên tự giãn ở màn hình lớn */
+.container-lumie {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-lumie {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-lumie {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .container-lumie {
+    max-width: 88rem;
+  }
+}
+
+/* Khối chữ mô tả: 540–600px ≈ 10–12 từ / dòng */
+.measure {
+  max-width: 36rem;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* Ẩn thanh cuộn nhưng vẫn cuộn được (dải chip lọc trên mobile) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Đường chấm dẫn trong bảng giá: Tên dịch vụ ........ Giá */
+.dot-leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  margin-inline: 0.5rem;
+  border-bottom: 1.5px dotted #cfc6b8;
+  transform: translateY(-0.3em);
+}
+
+
+/* ==========================================================================
+   ANIMATION
+   ========================================================================== */
+/* Hiệu ứng hover (Soft UI / Bento) dùng thuộc tính riêng translate / scale / box-shadow
+   → khai báo luôn ở đây vì rule này nằm ngoài @layer và sẽ đè transition của Tailwind */
+[data-reveal] {
+  opacity: 0;
+  transition:
+    opacity 1s ease,
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.3s ease-out,
+    scale 0.3s ease-out,
+    box-shadow 0.3s ease-out;
+}
+
+/* Lúc ẩn đi thì chạy nhanh, tránh cảm giác nặng nề khi cuộn ngược */
+[data-reveal]:not(.is-revealed) {
+  transition-duration: 0.35s, 0.35s, 0.3s, 0.3s, 0.3s;
+}
+
+[data-reveal='left'] {
+  transform: translateX(-56px);
+}
+
+[data-reveal='right'] {
+  transform: translateX(56px);
+}
+
+[data-reveal='up'] {
+  transform: translateY(40px);
+}
+
+[data-reveal='flip'] {
+  transform: perspective(900px) rotateX(-32deg) translateY(28px);
+  transform-origin: top center;
+}
+
+[data-reveal='grow-x'] {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+[data-reveal='grow-c'] {
+  transform: scaleX(0);
+  transform-origin: center;
+}
+
+/* Mờ nét + nhích nhẹ lên: dịu hơn blur đứng yên */
+[data-reveal='blur'] {
+  transform: translateY(18px);
+  filter: blur(8px);
+  transition:
+    opacity 1s ease,
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.3s ease-out,
+    scale 0.3s ease-out,
+    box-shadow 0.3s ease-out,
+    filter 1s ease;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  /* trễ chỉ áp cho opacity / transform (/ filter) — hover translate/scale/shadow không bị trễ */
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms;
+}
+
+/* Ảnh trong card: phóng to rồi "lắng" về đúng cỡ khi card hiện */
+[data-reveal] .reveal-zoom {
+  transform: scale(1.18);
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-revealed .reveal-zoom {
+  transform: scale(1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+
+
+/* Ảnh lớn trong popup bộ sưu tập hiện dần khi chuyển ảnh */
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lightbox-fade {
+  animation: lightbox-fade 0.3s ease-out;
+}
+
+/* Thẻ ảnh trong bộ sưu tập xuất hiện khi đổi bộ lọc */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card-in {
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  [data-reveal] .reveal-zoom {
+    transform: none;
+    transition: none;
+  }
+
+  .lightbox-fade,
+  .card-in {
+    animation: none;
+  }
+}
+
