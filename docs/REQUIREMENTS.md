@@ -185,6 +185,7 @@ Tối giản, nhiều khoảng trắng, bo góc mềm, ảnh lớn, hoạ tiết
 - [ ] Link Instagram (đang tạm hiện TikTok)
 - [ ] Ảnh mẫu không chữ ký TeePyy (hoặc xác nhận giữ chữ ký) — 13 ảnh
 - [ ] Ảnh thật cho dịch vụ Mi và Gội & chăm sóc
+- [ ] Xác nhận dùng ảnh banner Hero (`hero-banner`, có dấu hiệu ảnh AI) hay thay bằng ảnh thật của tiệm
 - [ ] Xác nhận "Lumie Nailroom – 04 Hải Thượng" có phải cơ sở khác của cùng chủ không
 - [x] Logo + ảnh mẫu nail từ Drive — đã có ở `public/images/` (30/11/2026)
 - [ ] Nội dung giới thiệu tiệm (nếu có)
@@ -213,6 +214,12 @@ Tối giản, nhiều khoảng trắng, bo góc mềm, ảnh lớn, hoạ tiết
 | 30/11/2026 | Áp hệ style (mục 13.6): Minimalist Monochrome bo mềm + Soft UI Evolution + Bento + Social Proof (số thật) + Micro-interactions + Accessible & Ethical. Thêm token `rose`, `line-strong`, `shadow-soft(-lg)`; quy tắc tương phản 13.7; About đủ 5 USP; Dịch vụ dạng Bento 2 ô lớn + 3 ô nhỏ | Phân tích style của dev (styles.csv) |
 | 30/11/2026 | Favicon/icon tab dùng logo chính (`app/favicon.ico`, `app/icon.png`, `app/apple-icon.png`) | Yêu cầu dev |
 | 30/11/2026 | Đặt lịch: không có backend → màn hình kết quả nói "thông tin đã sẵn sàng" + gửi qua Zalo/Messenger, không nói "đã nhận/đã xác nhận" | Rule R3 |
+| 30/11/2026 | Hero làm lại theo bố cục "interface grid" (tham khảo Halide topo hero): hàng trên tagline + địa chỉ, tiêu đề lớn ở giữa (blend difference đè lên ảnh), hàng dưới đoạn dẫn + nút; ảnh `hero-banner` nghiêng 3D + vòng đồng mức mảnh, parallax theo chuột (tắt khi reduced-motion / màn cảm ứng). Không lấy nền đen, grain, màu cam, nút cắt góc, vạch cuộn chạy vô hạn của bản gốc (trái R5/R14) | Yêu cầu dev |
+| 30/11/2026 | Nới R14: tiêu đề section được phép căn giữa (`SectionHeading align="center"`). Áp dụng trước cho Bộ sưu tập: tiêu đề + dải chip lọc căn giữa | Yêu cầu dev |
+| 30/11/2026 | Dịch vụ (desktop > 1025px): carousel "circular split roll" — section ghim khi cuộn, tên 5 nhóm (trái) và thẻ dịch vụ (phải) xoay theo quỹ đạo tròn, mục focus to/rõ/nằm trên. Viết bằng JS thuần + sticky (không GSAP, theo R5). ≤ 1025px hoặc reduced motion: giữ lưới Bento | Yêu cầu dev (tham khảo component CircularSplitRoll) |
+| 30/11/2026 | Giới thiệu: bỏ Bento, đổi sang cụm ảnh so le (trái) + danh sách 5 USP (phải). Mặc định ảnh trắng đen; hover / focus / chạm một USP → USP đó đậm lên, ảnh tương ứng hiện màu gốc, ảnh khác mờ đi. Mỗi USP là nút thật (`aria-pressed`) — không phải hover giả (R14) | Yêu cầu dev (ảnh tham khảo) |
+| 30/11/2026 | Bảng giá: danh sách giá kiểu menu (tên nhóm in hoa + đường kẻ, tên trái – giá phải, ghi chú nhóm căn giữa cuối danh sách). Bấm tab → ảnh minh hoạ bên trái đổi theo nhóm (`imageId` trong `priceGroups`, Gội & Mi tạm dùng minh hoạ nét vẽ). Giá vẫn định dạng `150.000đ` (R4), không dùng `K` | Yêu cầu dev (ảnh tham khảo) |
+| 30/11/2026 | Bộ sưu tập: tab "Tất cả", Charm, French, Bánh kẹo, Vẽ/Nặn giữ lưới + phân trang; 4 tab Mắt mèo, Tráng gương, Ombre, Loang hiện tất cả ảnh dạng "xoè quạt" (ảnh bung từ một chồng ra các hàng chia đều, nghiêng nhẹ, hover phóng to + nổi lên; bấm vẫn mở lightbox → "Đặt mẫu này"). CSS transition + JS thuần, không framer-motion (R5); không làm kéo thả ảnh (chặn cuộn trên mobile) | Yêu cầu dev (tham khảo component PhotoGallery) |
 
 ## 13. Đặc tả giao diện landing page (đã duyệt 30/11/2026)
 
@@ -237,7 +244,7 @@ Nhịp nền luân phiên, ngắt nhịp bằng đường kẻ mảnh có ✦ �
 | # | Section | Tiêu đề | Nội dung | Padding PC / Mobile | Nền |
 |---|---|---|---|---|---|
 | 1 | Hero `#trang-chu` | 8–12 từ | 20–28 từ dẫn | 88 / 56px · **vừa khít 1 màn hình** | paper |
-| 2 | Giới thiệu & USP `#gioi-thieu` (Bento 4 thẻ) | 6–10 từ | 14–20 từ / thẻ | 104 / 64px | cream |
+| 2 | Giới thiệu & USP `#gioi-thieu` (cụm ảnh trái + danh sách 5 USP phải) | 6–10 từ | 14–20 từ / thẻ | 104 / 64px | cream |
 | 3 | 5 nhóm dịch vụ `#dich-vu` | 5–8 từ | 15–22 từ / nhóm | 112 / 72px | paper |
 | 4 | Bảng giá `#bang-gia` (Segmented 4 tab, đường chấm dẫn) | 5–8 từ | Tên + giá tham khảo | 104 / 64px | cream |
 | 5 | Bộ sưu tập `#bo-suu-tap` (chip lọc + lightbox) | 5–8 từ | 12–18 từ dẫn | 112 / 72px | paper |
@@ -253,7 +260,7 @@ Nhịp nền luân phiên, ngắt nhịp bằng đường kẻ mảnh có ✦ �
 
 ### 13.5 Ảnh
 - Ảnh nail thật lấy từ Drive khách, đã nén + đổi tên ở `public/images/gallery/` (39 ảnh). Thư mục gốc `public/images/library/` giữ nguyên làm bản lưu.
-- Hero: `mat-meo-hong-thach-dinh-da` (ảnh vòm) + `do-ruou-kem-no-cherry` (thẻ polaroid) — 2 ảnh sạch, không chữ ký.
+- Hero: `public/images/hero-banner.jpg` (cắt + nén từ `hero-banner.png` dev gửi, đã cắt bỏ dấu ✦ watermark góc phải dưới) — đặt trên "mặt bàn" nghiêng 3D có parallax theo chuột (`components/sections/HeroCanvas.tsx`). **Cần xác nhận với khách**: ảnh có dấu hiệu là ảnh AI tạo, không phải mẫu làm tại tiệm. // TODO: thay ảnh thật nếu khách không đồng ý
 - **13 ảnh có chữ ký "Thu Phuong / TeePyy Nail Salon"** (đánh dấu `signed: true` trong `data/gallery.ts`) — đang xếp cuối bộ sưu tập. **Cần hỏi khách** giữ chữ ký hay gửi ảnh gốc.
 - **KHÔNG dùng** 3 ảnh thương hiệu "Lumie Nailroom" (`678593153…`, `679297792…`, `683246510…`): ghi địa chỉ **04 Hải Thượng** và SĐT khác phiếu, kèm khuyến mãi 30% chưa xác nhận. Cũng không dùng 5 ảnh có watermark "Lumie Nailroom" + ảnh ghép.
 - **Mi** và **Gội & chăm sóc** chưa có ảnh thật → dùng minh hoạ nét vẽ tay (TODO thay ảnh thật).
@@ -264,7 +271,7 @@ Nhịp nền luân phiên, ngắt nhịp bằng đường kẻ mảnh có ✦ �
 |---|---|---|---|
 | Chính – "sang" | **Minimalist Monochrome** (70) | Khung tổng thể: đen trên trắng, serif tiêu đề, kẻ mảnh, khối đen nhấn (thẻ "Nail–Mi–Gội", section Đánh giá), ảnh nail là nguồn màu | **Bỏ** radius 0px, bỏ "không shadow", bỏ đổi trạng thái tức thì → bo 12–16px, transition 200–300ms |
 | Chính – "dễ thương" | **Soft UI Evolution** (19) | Thẻ, chip, nút, form: bo mềm, `shadow-soft` nhiều lớp, focus rõ | Palette hồng → dùng `blush` của Lumie |
-| Bổ trợ | **Bento Box Grid** (39) | Giới thiệu: 5 USP (A 2×2 ảnh · B 2×1 · C/D 1×1 · E 4×1 dòng đánh giá có link). Dịch vụ: Nail + Trang trí ô lớn, Combo / Mi / Gội ô nhỏ | **Không hover** trên ô chỉ để đọc (CSV gợi ý scale 1.02 — bỏ vì gây hiểu nhầm là bấm được) |
+| Bổ trợ | **Bento Box Grid** (39) | Dịch vụ: Nail + Trang trí ô lớn, Combo / Mi / Gội ô nhỏ (bản ≤ 1025px / reduced motion; desktop dùng carousel quỹ đạo tròn — xem nhật ký 30/11) | **Không hover** trên ô chỉ để đọc (CSV gợi ý scale 1.02 — bỏ vì gây hiểu nhầm là bấm được) |
 | Bổ trợ | **Social Proof-Focused** (24) | Chỉ "100% đề xuất • 8 đánh giá" + link Facebook | Không carousel, không avatar, không count-up |
 | Bổ trợ | **Micro-interactions** (16) | Chip lọc, tab giá, lightbox, "Đặt mẫu này" điền form, tin nhắn soạn sẵn, nút nổi: `active:scale` khi bấm, 200ms | — |
 | Nền tảng | **Accessible & Ethical** (8) | Focus ring 3px, skip link, vùng chạm 44px, chữ ≥12px, reduced motion | — |

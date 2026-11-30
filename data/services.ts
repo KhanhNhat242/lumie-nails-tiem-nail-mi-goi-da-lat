@@ -73,6 +73,8 @@ export type PriceGroup = {
   id: 'nail' | 'trang-tri' | 'combo' | 'goi-mi'
   label: string
   intro: string
+  /** Ảnh minh hoạ bên trái khi chọn tab (id trong data/gallery.ts); null = minh hoạ nét vẽ (chưa có ảnh thật) */
+  imageId: string | null
   items: PriceItem[]
 }
 
@@ -81,6 +83,7 @@ export const priceGroups: PriceGroup[] = [
     id: 'nail',
     label: 'Nail',
     intro: 'Chăm sóc và làm nền móng',
+    imageId: 'french-do-manh',
     items: [
       { name: 'Cắt da', price: 30000 }, // TODO: giá thật từ khách
       { name: 'Sơn gel trơn', price: 100000 }, // TODO: giá thật từ khách
@@ -93,6 +96,7 @@ export const priceGroups: PriceGroup[] = [
     id: 'trang-tri',
     label: 'Trang trí',
     intro: 'Cộng thêm trên nền sơn',
+    imageId: 'mat-meo-nhu-vang-charm',
     items: [
       { name: 'Mắt mèo', price: 50000, prefix: '+' }, // TODO: giá thật từ khách
       { name: 'Tráng gương', price: 50000, prefix: '+' }, // TODO: giá thật từ khách
@@ -106,6 +110,7 @@ export const priceGroups: PriceGroup[] = [
     id: 'combo',
     label: 'Combo',
     intro: 'Gói gợi ý – trọn bộ tiết kiệm',
+    imageId: 'french-do-hoa-trang',
     // TODO: chi tiết combo thật từ khách (phiếu chưa ghi)
     items: [
       { name: 'Cắt da + sơn gel trơn', price: 120000 },
@@ -118,6 +123,8 @@ export const priceGroups: PriceGroup[] = [
     id: 'goi-mi',
     label: 'Gội & Mi',
     intro: 'Thư giãn và chăm sóc đôi mắt',
+    // TODO: ảnh gội / mi thật từ khách — đang dùng minh hoạ nét vẽ
+    imageId: null,
     items: [
       { name: 'Nối mi', price: 150000, prefix: 'từ' }, // TODO: giá thật từ khách
       { name: 'Uốn mi', price: 120000 }, // TODO: giá thật từ khách

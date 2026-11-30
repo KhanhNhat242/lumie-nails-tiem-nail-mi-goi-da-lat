@@ -108,7 +108,7 @@ Những thói quen dưới đây đã bị gỡ khỏi trang — **không thêm 
 - **Rắc hoạ tiết**: không sao nhấp nháy, tim bay, chấm "live" ping, vòng ping trên nút, đốm blur, nền chấm bi, logo chìm. Hoạ tiết cho phép: vòng lượn sóng + nhánh lá (từ logo) ở Hero/khối đen, ✦ trong `StarDivider` (tĩnh). Không animation lặp vô hạn.
 - **Kính mờ (glass) trang trí**: chỉ header dính khi cuộn dùng `glass-panel`. Chip trên ảnh dùng nền `paper` đặc.
 - **Lưới icon-tiêu đề-mô tả giống hệt nhau** lặp lại nội dung đã có (ví dụ 3 ô Gọi/Zalo/Messenger trong Bảng giá). Kênh liên hệ dạng nút to chỉ có ở cụm nút nổi + section Liên hệ; nơi khác dùng link chữ.
-- **Mọi thứ căn giữa**: tiêu đề section căn trái/`split` (tiêu đề trái, đoạn dẫn phải) theo chất editorial của Monochrome; nội dung đi kèm (chip lọc…) căn theo tiêu đề.
+- **Căn lề tiêu đề** (nới 30/11/2026 theo yêu cầu dev): tiêu đề section được chọn `left` / `split` / `center` qua prop `align` của `SectionHeading`; nội dung đi kèm (chip lọc…) căn theo tiêu đề. Vẫn tránh căn giữa tràn lan cả khối nội dung dài — đoạn văn nhiều dòng giữ căn trái.
 - Copy không bịa ý ("đã làm tại Lumie" với ảnh chưa xác nhận nguồn, "trong 1 phút"...).
 
 ## R10. Hoàn thành một việc

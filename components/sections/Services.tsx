@@ -8,6 +8,7 @@ import StarDivider from '@/components/ui/StarDivider'
 import PrefillButton from '@/components/ui/PrefillButton'
 import { ArrowRightIcon } from '@/components/ui/Icons'
 import { LashIllustration, WashIllustration } from '@/components/ui/Deco'
+import ServicesRoll from '@/components/sections/ServicesRoll'
 
 /** Section 3 – 5 nhóm dịch vụ (#dich-vu) · nền paper */
 export default function Services() {
@@ -21,14 +22,20 @@ export default function Services() {
         />
 
         {/*
-          Bento Box Grid — ô to cho 2 nhóm chủ lực (Nail, Trang trí), ô nhỏ cho Combo / Mi / Gội.
+          Bento Box Grid (bản dự phòng: ≤ 1025px hoặc prefers-reduced-motion) —
+          ô to cho 2 nhóm chủ lực (Nail, Trang trí), ô nhỏ cho Combo / Mi / Gội.
           mobile 1 cột · sm 2 cột (thẻ 5 nằm ngang) · lg 6 cột: [3 | 3] / [2 | 2 | 2] — không thẻ lẻ.
         */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:gap-6 min-[1025px]:motion-safe:hidden">
           {services.map((s, i) => (
             <ServiceCard key={s.id} service={s} index={i} />
           ))}
         </div>
+      </div>
+
+      {/* Desktop > 1025px, không reduced motion: carousel quỹ đạo tròn ghim khi cuộn */}
+      <div className="hidden min-[1025px]:motion-safe:block">
+        <ServicesRoll />
       </div>
     </section>
   )
