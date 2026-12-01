@@ -105,7 +105,7 @@ Nữ 18–35 tuổi ở Đà Lạt: sinh viên, nhân viên văn phòng, khách 
 ### F1. Bảng giá theo nhóm
 - 4 nhóm theo phiếu: **Nail · Trang trí · Combo · Gội & Mi**.
 - Dạng tab/segmented chọn nhóm, mỗi nhóm là danh sách `Tên dịch vụ ……… Giá`.
-- ⚠️ **Giá [THIẾU]**: phiếu không có bảng giá. Dùng giá **placeholder hợp lý** cho demo, ghi rõ trên UI dòng *"Giá tham khảo — vui lòng liên hệ để báo giá chính xác"*, và trong code đánh dấu `// TODO: giá thật từ khách`.
+- ~~Giá [THIẾU]~~ → **đã có giá thật** theo ảnh menu của tiệm (01/12/2026): khoảng giá hiển thị `30.000 – 50.000đ`, trang trí tính `/ngón`. Đã bỏ dòng *"Giá tham khảo — vui lòng liên hệ để báo giá chính xác"*.
 - Có nút "Đặt lịch" dẫn tới form đặt lịch (điền sẵn dịch vụ nếu được).
 
 ### F2. Bộ sưu tập mẫu nail, có lọc theo kiểu
@@ -118,6 +118,7 @@ Nữ 18–35 tuổi ở Đà Lạt: sinh viên, nhân viên văn phòng, khách 
 - Validate: SĐT Việt Nam 10 số bắt đầu bằng 0; ngày không được ở quá khứ.
 - **Không có backend [SUY RA]** (demo): khi gửi → hiện thông báo thành công + gợi ý gửi nhanh qua Zalo/Messenger (tạo nội dung tin nhắn sẵn từ dữ liệu form). Không giả vờ đã "lưu vào hệ thống".
 - Ghi chú "Walk-in welcome — khách ghé trực tiếp vẫn được phục vụ".
+- Ô đồng ý **bắt buộc**: "Tôi đồng ý cung cấp thông tin để Lumie.nails liên hệ xác nhận lịch. Lumie.nails cam kết bảo mật thông tin bạn cung cấp và chỉ sử dụng đúng mục đích, theo quy định của pháp luật." — chưa tick → lỗi "Bạn vui lòng tick xác nhận để gửi yêu cầu."
 
 ### F4. Nút liên hệ: Gọi, Zalo, Messenger, Instagram
 - Cụm nút nổi (floating) góc phải dưới, hiển thị trên mọi trang, không che nội dung quan trọng trên mobile.
@@ -180,12 +181,12 @@ Tối giản, nhiều khoảng trắng, bo góc mềm, ảnh lớn, hoạ tiết
 
 ## 10. Việc còn thiếu — cần hỏi sale (Khánh Duy)
 
-- [ ] Bảng giá thật từng dịch vụ + chi tiết các gói combo
+- [x] Bảng giá thật từng dịch vụ + chi tiết các gói combo — theo ảnh menu của tiệm (01/12/2026)
 - [ ] Giờ mở cửa
 - [ ] Link Instagram (đang tạm hiện TikTok)
 - [ ] Ảnh mẫu không chữ ký TeePyy (hoặc xác nhận giữ chữ ký) — 13 ảnh
 - [ ] Ảnh thật cho dịch vụ Mi và Gội & chăm sóc
-- [ ] Xác nhận dùng ảnh banner Hero (`hero-banner`, có dấu hiệu ảnh AI) hay thay bằng ảnh thật của tiệm
+- [x] ~~Xác nhận dùng ảnh banner Hero (`hero-banner`, có dấu hiệu ảnh AI)~~ — Hero đã chuyển sang ảnh mẫu trong bộ sưu tập (01/12/2026)
 - [ ] Xác nhận "Lumie Nailroom – 04 Hải Thượng" có phải cơ sở khác của cùng chủ không
 - [x] Logo + ảnh mẫu nail từ Drive — đã có ở `public/images/` (30/11/2026)
 - [ ] Nội dung giới thiệu tiệm (nếu có)
@@ -220,6 +221,30 @@ Tối giản, nhiều khoảng trắng, bo góc mềm, ảnh lớn, hoạ tiết
 | 30/11/2026 | Giới thiệu: bỏ Bento, đổi sang cụm ảnh so le (trái) + danh sách 5 USP (phải). Mặc định ảnh trắng đen; hover / focus / chạm một USP → USP đó đậm lên, ảnh tương ứng hiện màu gốc, ảnh khác mờ đi. Mỗi USP là nút thật (`aria-pressed`) — không phải hover giả (R14) | Yêu cầu dev (ảnh tham khảo) |
 | 30/11/2026 | Bảng giá: danh sách giá kiểu menu (tên nhóm in hoa + đường kẻ, tên trái – giá phải, ghi chú nhóm căn giữa cuối danh sách). Bấm tab → ảnh minh hoạ bên trái đổi theo nhóm (`imageId` trong `priceGroups`, Gội & Mi tạm dùng minh hoạ nét vẽ). Giá vẫn định dạng `150.000đ` (R4), không dùng `K` | Yêu cầu dev (ảnh tham khảo) |
 | 30/11/2026 | Bộ sưu tập: tab "Tất cả", Charm, French, Bánh kẹo, Vẽ/Nặn giữ lưới + phân trang; 4 tab Mắt mèo, Tráng gương, Ombre, Loang hiện tất cả ảnh dạng "xoè quạt" (ảnh bung từ một chồng ra các hàng chia đều, nghiêng nhẹ, hover phóng to + nổi lên; bấm vẫn mở lightbox → "Đặt mẫu này"). CSS transition + JS thuần, không framer-motion (R5); không làm kéo thả ảnh (chặn cuộn trên mobile) | Yêu cầu dev (tham khảo component PhotoGallery) |
+| 01/12/2026 | Hero làm lại bố cục "khung vòm" (theo ảnh tham khảo dev gửi): hàng nhãn nhỏ trên (Nail · Mi · Gội / địa chỉ / Walk-in welcome), ảnh nail trong khung vòm + khối vòm `blush` lệch phía sau, tagline chạy cong theo đỉnh vòm, tiêu đề + đoạn dẫn + nút bên phải, chữ "Lumie.nails" cỡ lớn màu ink bị cắt ở đáy đè lên chân vòm, nhánh lá nét đen tĩnh. Bỏ mặt bàn 3D + parallax (`HeroCanvas`) và ảnh `hero-banner`. Không lấy nền cam/gradient, hoa hồng màu của bản tham khảo (R5) | Yêu cầu dev (ảnh tham khảo) |
+| 01/12/2026 | Bộ sưu tập: mọi kiểu nail (kể cả Charm, French, Bánh kẹo, Vẽ/Nặn) hiển thị dạng "xoè quạt" như Mắt mèo; chỉ tab "Tất cả" giữ lưới + phân trang. Độ trễ xoè tối đa 10 bước (~0,7s) cho kiểu nhiều ảnh | Yêu cầu dev |
+| 01/12/2026 | Bộ sưu tập tab "Tất cả": bỏ lưới đều, đổi sang các cụm ghép ảnh so le (7 ảnh/cụm: ảnh lớn ở giữa, các cột lệch cao thấp, 3–4 ô vuông màu đặc ink/blush/xám ấm điểm xuyết, tĩnh). Mobile/tablet dùng bố cục 2 cột riêng cho cùng cụm. Cụm cuối thiếu ảnh lấy các vị trí trung tâm rồi căn lại (không để lỗ). Tên mẫu chỉ hiện khi hover/focus (vẫn có trong lightbox). "Xem thêm" mỗi lần 14 ảnh (2 cụm) — sửa 01/12/2026: chỉ hiện 1 cụm (7 ảnh), "Xem thêm" mỗi lần thêm 1 cụm. Các tab kiểu nail giữ dạng xoè quạt | Yêu cầu dev (ảnh tham khảo) |
+| 01/12/2026 | Hero (desktop): cụm khung vòm căn giữa theo chiều dọc. Ảnh trong vòm trôi nhẹ ngược hướng con trỏ (±3%, phóng sẵn 1.08) khi chuột ở trong Hero; khung vòm, khối blush, nhánh lá đứng yên. Tắt trên màn cảm ứng / reduced motion (`HeroArchPhoto.tsx`) | Yêu cầu dev |
+| 01/12/2026 | Hero: H1 có hiệu ứng chữ cuộn khi hover (chữ cái trượt lên, bản sao trượt từ dưới vào, lan từ giữa ra) — `components/ui/TextRoll.tsx`, CSS thuần, không cài `motion` (R5). Nhánh lá vẽ tay nổi bồng bềnh (`.deco-float`, 7s lặp). Cả hai là ngoại lệ R14 chỉ cho Hero, tắt khi reduced motion | Yêu cầu dev |
+| 01/12/2026 | Giới thiệu: tiêu đề "Vì sao các nàng Đà Lạt chọn Lumie" căn giữa (`SectionHeading align="center"`) | Yêu cầu dev |
+| 01/12/2026 | Giới thiệu: danh sách bên phải chỉ còn 5 tiêu đề USP (bỏ mô tả + link "Đọc đánh giá"). Hover/focus/chạm một tiêu đề → ảnh tương ứng hiện màu gốc + mô tả USP hiện đè lên chân ảnh (nền gradient ink, chữ paper). Mobile/tablet (ảnh nhỏ): mô tả mở ra dưới tiêu đề đang chọn | Yêu cầu dev |
+| 01/12/2026 | Hero: đoạn dẫn có dải sáng lướt qua chữ, lặp có nghỉ (lướt 2,5s, nghỉ 3s) — `components/ui/ShinyText.tsx` port TS từ React Bits, màu nền `muted` + dải sáng `ink` (token, không hex), bỏ `glow` (blur). Ngoại lệ R14 chỉ cho Hero; tắt khi reduced motion, dừng khi ra khỏi màn hình | Yêu cầu dev |
+| 01/12/2026 | Giới thiệu: cụm 5 ảnh bên trái làm lại kiểu "cột lệch" (moodboard dev gửi): 3 cột rộng khác nhau, bắt đầu ở độ cao khác nhau — 1 ảnh dọc cao · ảnh vuông nhỏ thụt vào + ảnh dọc · 2 ảnh chồng. Cụm ảnh chiếm 6/12 cột | Yêu cầu dev (ảnh tham khảo) |
+| 01/12/2026 | Dịch vụ (carousel desktop): bánh xe tên nhóm bên trái quay ngược chiều — khi cuộn xuống, tên nhóm trôi từ trên xuống (mục kế tiếp nằm phía trên); thẻ dịch vụ bên phải giữ nguyên (trôi từ dưới lên) | Yêu cầu dev |
+| 01/12/2026 | Giới thiệu: cụm ảnh nới lên 7/12 cột từ 1280px (danh sách 5/12; 1024–1279px giữ 6/6 để tiêu đề không bẻ dòng) để bớt khoảng trống bên phải; tỉ lệ khung từng ảnh nhân 7/6 nên tổng chiều cao cụm giữ nguyên | Yêu cầu dev |
+| 01/12/2026 | Dịch vụ: tiêu đề "Nail, mi và gội trong một lần ghé" căn giữa trên desktop (mobile giữ căn trái) — thêm `SectionHeading align="center-lg"` | Yêu cầu dev |
+| 01/12/2026 | Dịch vụ (carousel desktop): thẻ bên phải chỉ còn ảnh + mô tả nhóm đè lên chân ảnh (gradient ink, chữ paper); bỏ tên nhóm hiển thị (giữ `h3` sr-only), chip kỹ thuật và nút "Chọn dịch vụ". Bản Bento (≤ 1025px / reduced motion) giữ nguyên | Yêu cầu dev |
+| 01/12/2026 | Dịch vụ Mi và Gội & chăm sóc: thay minh hoạ nét vẽ bằng ảnh trong `public/images/other-services/` (dev gửi) — chép + đặt tên `public/images/services/mi-noi-mi.jpg`, `goi-dau-thu-gian.jpg`, khai báo ở `data/services.ts` (`photo` + `serviceImage()`). Áp cho carousel desktop và Bento. Bảng giá tab "Gội & Mi" vẫn dùng minh hoạ. Cần xác nhận nguồn ảnh (có thể là ảnh mạng) | Yêu cầu dev |
+| 01/12/2026 | Bảng giá tab "Gội & Mi": thay minh hoạ nét vẽ bằng 2 ảnh cạnh nhau (mi + gội) từ `other-services/` → `public/images/services/mi-noi-day-cong.jpg`, `goi-dau-xa-nuoc.jpg`, khai báo `photos` trong `priceGroups`. Cần xác nhận nguồn ảnh | Yêu cầu dev |
+| 01/12/2026 | Bảng giá: thay toàn bộ giá placeholder bằng **giá thật theo menu của tiệm** (Nail 7 mục, Trang trí 8 mục tính /ngón, Combo 3 gói, Gội & Mi 5 mục). Thêm `priceMax` + `formatPriceRange()` cho khoảng giá. Bỏ dòng "Giá tham khảo — vui lòng liên hệ để báo giá chính xác". Tên dịch vụ chỉ dùng tiếng Việt (bỏ dòng tiếng Anh của menu — R4) | Ảnh menu tiệm (dev gửi) |
+| 01/12/2026 | Bảng giá: ảnh minh hoạ bên trái bọc `components/ui/ReflectiveCard.tsx` (port TS rút gọn từ React Bits): nghiêng 3D theo con trỏ, dải sáng + vệt loá + viền vát kim loại vẽ bằng WebGL2, phủ lên ảnh bằng `mix-blend-mode: screen` (ảnh vẫn rõ); hiện dần + lướt sáng 1 lần khi đổi tab. Bỏ webcam/video/badge/ID và `@hugeicons` (không cài). Ngoại lệ R14 (hover trên ảnh không bấm được); tắt nghiêng/intro khi reduced motion; không có WebGL2 → chỉ ảnh | Yêu cầu dev (React Bits) |
+| 01/12/2026 | Bảng giá: bỏ dòng ghi chú nhóm dưới danh sách giá (`intro`, vd. "Chăm sóc và làm nền móng"); nút "Đặt lịch nhóm …" căn giữa | Yêu cầu dev |
+| 01/12/2026 | Header khi cuộn: bỏ kính mờ (nền trắng 86% + blur) → nền `paper` đục. Lý do: cuộn tới giữa Hero, chữ H1 lớn + ảnh vòm lộ qua header thành mảng xám, menu bị chìm | Yêu cầu dev |
+| 01/12/2026 | Đặt lịch (F3): thêm ô đồng ý cung cấp thông tin bắt buộc trước khi gửi (mẫu dev gửi ghi "Moli" → thay bằng tên tiệm `site.name`) | Yêu cầu dev |
+| 01/12/2026 | Đặt lịch (desktop): cột chữ bên trái (tiêu đề + 3 bước) dính ngay dưới header khi cuộn trong phạm vi section (`sticky top-24`) | Yêu cầu dev |
+| 01/12/2026 | Hero: giới hạn chiều cao desktop tối đa 56rem (`lg:max-h-[56rem]`) — trước đây luôn cao bằng màn hình nên màn lớn bị trống. Nới R12 "Hero luôn vừa khít 1 màn hình" | Yêu cầu dev |
+| 01/12/2026 | Hero (mobile/tablet < 1024px): tiêu đề, đoạn dẫn, hàng nút căn giữa chiều ngang; desktop giữ căn trái. Bỏ khoảng chừa phải `pr-14` (né cụm nút nổi) vì làm lệch tâm | Yêu cầu dev |
+| 01/12/2026 | Dịch vụ (Bento – mobile/tablet ≤ 1025px, reduced motion): bỏ các chip kỹ thuật (Cắt da, Sơn gel…) trên thẻ; thẻ còn ảnh, tên nhóm, mô tả, nút "Chọn dịch vụ". Dữ liệu `techniques` giữ trong `data/services.ts` | Yêu cầu dev |
 
 ## 13. Đặc tả giao diện landing page (đã duyệt 30/11/2026)
 
@@ -256,14 +281,14 @@ Nhịp nền luân phiên, ngắt nhịp bằng đường kẻ mảnh có ✦ �
 ### 13.4 Chữ và màn hình
 - **Không để 1 chữ rớt một mình ở dòng cuối** của mọi đoạn văn, trên mọi màn hình (desktop, tablet, mobile).
 - **Không có khoảng trống thừa trên màn hình lớn**: từ 1600px cỡ chữ gốc tăng dần (16px → 22px ở 2560px), khung nội dung tính theo rem nên giãn theo.
-- Hero vừa khít 1 màn hình ở mọi thiết bị (desktop dùng container query, mobile tính theo `svh`).
+- Hero vừa khít 1 màn hình (mobile tính theo `svh`), riêng desktop **tối đa 56rem** — màn hình lớn (1920, 2560…) hero thấp hơn chiều cao màn hình, không thừa khoảng trống.
 
 ### 13.5 Ảnh
 - Ảnh nail thật lấy từ Drive khách, đã nén + đổi tên ở `public/images/gallery/` (39 ảnh). Thư mục gốc `public/images/library/` giữ nguyên làm bản lưu.
-- Hero: `public/images/hero-banner.jpg` (cắt + nén từ `hero-banner.png` dev gửi, đã cắt bỏ dấu ✦ watermark góc phải dưới) — đặt trên "mặt bàn" nghiêng 3D có parallax theo chuột (`components/sections/HeroCanvas.tsx`). **Cần xác nhận với khách**: ảnh có dấu hiệu là ảnh AI tạo, không phải mẫu làm tại tiệm. // TODO: thay ảnh thật nếu khách không đồng ý
+- Hero: ảnh mẫu `mat-meo-hong-thach-dinh-da` trong bộ sưu tập (lấy qua `galleryImage`), đặt trong khung vòm. `public/images/hero-banner.jpg` (ảnh có dấu hiệu AI) **không còn dùng**, giữ file làm bản lưu.
 - **13 ảnh có chữ ký "Thu Phuong / TeePyy Nail Salon"** (đánh dấu `signed: true` trong `data/gallery.ts`) — đang xếp cuối bộ sưu tập. **Cần hỏi khách** giữ chữ ký hay gửi ảnh gốc.
 - **KHÔNG dùng** 3 ảnh thương hiệu "Lumie Nailroom" (`678593153…`, `679297792…`, `683246510…`): ghi địa chỉ **04 Hải Thượng** và SĐT khác phiếu, kèm khuyến mãi 30% chưa xác nhận. Cũng không dùng 5 ảnh có watermark "Lumie Nailroom" + ảnh ghép.
-- **Mi** và **Gội & chăm sóc** chưa có ảnh thật → dùng minh hoạ nét vẽ tay (TODO thay ảnh thật).
+- **Mi** và **Gội & chăm sóc** (section Dịch vụ): ảnh tạm từ `public/images/other-services/` (dev gửi, 16 ảnh gốc giữ nguyên), đã chép sang `public/images/services/`. **Cần xác nhận nguồn** — có thể là ảnh mạng, không phải ảnh tại tiệm. Bảng giá tab "Gội & Mi" cũng dùng 2 ảnh từ thư mục này (`mi-noi-day-cong`, `goi-dau-xa-nuoc`).
 - Logo: `public/images/logo/lumie-logo.png` (mực đen, nền trong suốt) và `lumie-logo-white.png` (cho nền đen), tách từ `main-logo.jpg`.
 
 ### 13.6 Hệ style (theo styles.csv của skill ui-ux-pro-max)

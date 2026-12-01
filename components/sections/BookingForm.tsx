@@ -4,11 +4,12 @@ import { useEffect, useId, useMemo, useState, useSyncExternalStore, type FormEve
 import { services, type ServiceId } from '@/data/services'
 import { site } from '@/data/site'
 import { isValidVNPhone } from '@/lib/format'
+import { nw } from '@/lib/typography'
 import { buildBookingMessage, buildTimeSlots, onBookingPrefill, type BookingData } from '@/lib/booking'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { CheckIcon, CopyIcon, MessengerIcon, ZaloIcon } from '@/components/ui/Icons'
 
-type Errors = Partial<Record<keyof BookingData, string>>
+type Errors = Partial<Record<keyof BookingData | 'consent', string>>
 
 const EMPTY: BookingData = { name: '', phone: '', services: [], date: '', time: '', design: '', note: '' }
 
@@ -20,7 +21,7 @@ function todayISO(): string {
 
 const noopSubscribe = () => () => {}
 
-function validate(data: BookingData, minDate: string): Errors {
+function validate(data: BookingData, minDate: string, consent: boolean): Errors {
   const e: Errors = {}
   if (data.name.trim().length < 2) e.name = 'Bạn cho Lumie xin họ tên nhé.'
   if (!isValidVNPhone(data.phone)) e.phone = 'Số điện thoại gồm 10 số, bắt đầu bằng 0.'
@@ -28,6 +29,7 @@ function validate(data: BookingData, minDate: string): Errors {
   if (!data.date) e.date = 'Chọn ngày bạn muốn đến.'
   else if (minDate && data.date < minDate) e.date = 'Ngày hẹn không được ở quá khứ.'
   if (!data.time) e.time = 'Chọn khung giờ.'
+  if (!consent) e.consent = 'Bạn vui lòng tick xác nhận để gửi yêu cầu.'
   return e
 }
 
@@ -43,6 +45,8 @@ export default function BookingForm() {
   const [errors, setErrors] = useState<Errors>({})
   const [submitted, setSubmitted] = useState(false)
   const [copied, setCopied] = useState(false)
+  /** Đồng ý cho tiệm liên hệ xác nhận lịch — bắt buộc trước khi gửi */
+  const [consent, setConsent] = useState(false)
 
   const slots = useMemo(() => buildTimeSlots(site.hours.open, site.hours.close), [])
   const message = useMemo(() => buildBookingMessage(data), [data])
@@ -75,7 +79,7 @@ export default function BookingForm() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    const found = validate(data, minDate)
+    const found = validate(data, minDate, consent)
     setErrors(found)
     if (Object.keys(found).length > 0) {
       document.getElementById(`${uid}-${Object.keys(found)[0]}`)?.focus()
@@ -266,6 +270,32 @@ export default function BookingForm() {
         />
       </Field>
 
+      {/* Đồng ý cung cấp thông tin (bắt buộc) */}
+      <div className="sm:col-span-2">
+        <label htmlFor={`${uid}-consent`} className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
+          <input
+            id={`${uid}-consent`}
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => {
+              setConsent(e.target.checked)
+              if (e.target.checked && errors.consent) setErrors((er) => ({ ...er, consent: undefined }))
+            }}
+            aria-invalid={!!errors.consent}
+            aria-describedby={errors.consent ? `${uid}-consent-error` : undefined}
+            className={`mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border accent-ink ${
+              errors.consent ? 'border-rose' : 'border-line-strong'
+            }`}
+          />
+          <span className="text-[0.9rem] leading-relaxed text-ink/85">
+            {nw(
+              `Tôi đồng ý cung cấp thông tin để ${site.name} liên hệ xác nhận lịch. ${site.name} cam kết bảo mật thông tin bạn cung cấp và chỉ sử dụng đúng mục đích, theo quy định của pháp luật.`,
+            )}
+          </span>
+        </label>
+        {errors.consent ? <ErrorText id={`${uid}-consent-error`}>{errors.consent}</ErrorText> : null}
+      </div>
+
       <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[0.85rem] text-muted">
           <span>
@@ -307,9 +337,9 @@ function Field({
 }
 
 /** Lỗi: chữ đen + chấm hồng đậm (hồng đậm làm chữ thì không đủ tương phản) */
-function ErrorText({ children }: { children: ReactNode }) {
+function ErrorText({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-rose">
+    <p id={id} role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-rose">
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose" />
       {children}
     </p>

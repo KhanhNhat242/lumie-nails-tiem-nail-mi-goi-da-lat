@@ -41,7 +41,7 @@ export default function Contact() {
           {/* Thông tin NAP */}
           <div
             data-reveal="up"
-            className="flex flex-col rounded-2xl border border-line bg-cream p-6 shadow-soft sm:p-8 lg:col-span-5"
+            className="flex flex-col rounded-2xl border border-line bg-paper p-6 shadow-soft sm:p-8 lg:col-span-5"
           >
             <dl className="space-y-6">
               <div className="flex gap-4">

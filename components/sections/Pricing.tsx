@@ -23,16 +23,7 @@ export default function Pricing() {
           }
           aside={
             <p data-reveal="up" style={rd(180)} className="text-[0.95rem] leading-relaxed text-ink">
-              {nw('Có mẫu riêng? Gửi ảnh qua Zalo để Lumie báo giá trước khi đặt lịch.')}{' '}
-              <a
-                href={site.links.zalo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium whitespace-nowrap underline decoration-ink/30 underline-offset-4 transition-colors duration-200 hover:decoration-ink"
-              >
-                Nhắn Zalo
-                <ArrowUpRightIcon className="h-3.5 w-3.5" />
-              </a>
+
             </p>
           }
         />

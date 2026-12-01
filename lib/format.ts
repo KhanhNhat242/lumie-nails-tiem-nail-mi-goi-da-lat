@@ -10,6 +10,11 @@ export function formatPrice(value: number): string {
   return `${new Intl.NumberFormat('vi-VN').format(value)}đ`
 }
 
+/** (30000, 50000) → "30.000 – 50.000đ" */
+export function formatPriceRange(min: number, max: number): string {
+  return `${new Intl.NumberFormat('vi-VN').format(min)} – ${formatPrice(max)}`
+}
+
 /** "2026-12-05" → "05/12/2026" */
 export function formatDateVN(isoDate: string): string {
   const [y, m, d] = isoDate.split('-')

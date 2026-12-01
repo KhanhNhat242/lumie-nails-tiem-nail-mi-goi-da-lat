@@ -54,7 +54,7 @@ export default function Home() {
         <Services />
         <Pricing />
         <Gallery />
-        <Reviews />
+        {/* <Reviews /> */}
         <Booking />
         <Contact />
       </main>

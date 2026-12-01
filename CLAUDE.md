@@ -91,7 +91,7 @@ docs/           REQUIREMENTS.md
 - Dùng `.container-lumie` cho mọi khung nội dung, `.measure` cho đoạn mô tả. Không tự đặt `max-w-[…px]` theo px cho khung trang.
 - Padding dọc section, khoảng cách tiêu đề → nội dung, gap thẻ, bo góc: đúng bảng 13.2 / 13.3. Tiêu đề section luôn dùng `SectionHeading`.
 - **Không khoảng trống thừa trên màn hình lớn**: kích thước theo rem (html font-size tự tăng từ 1600px). Kiểm tra ở 1920px và 2560px.
-- Hero luôn vừa khít 1 màn hình (desktop `lg:h-svh`; cụm ảnh theo container query; mobile theo `svh`).
+- Hero vừa khít 1 màn hình (desktop `lg:h-svh`; mobile theo `svh`) nhưng **desktop tối đa `56rem`** (`lg:max-h-[56rem]`) để màn hình lớn/cao không thừa khoảng trống (01/12/2026).
 - Lưới không để thẻ lẻ trơ trọi ở hàng cuối (xem cách chia cột của Services / Gallery).
 - Hồng đậm `blush-deep` không dùng làm màu chữ trên nền sáng.
 
@@ -106,9 +106,10 @@ Những thói quen dưới đây đã bị gỡ khỏi trang — **không thêm 
 - **Đánh số không có thứ tự thật** (01–05 trên thẻ dịch vụ) và **nhãn tự bịa** ("Dịch vụ chủ lực"). Số chỉ dùng cho bước có trình tự (3 bước đặt lịch).
 - **Hover giả**: thẻ không bấm được thì không nhấc/zoom khi hover. Chỉ link/nút có hover.
 - **Rắc hoạ tiết**: không sao nhấp nháy, tim bay, chấm "live" ping, vòng ping trên nút, đốm blur, nền chấm bi, logo chìm. Hoạ tiết cho phép: vòng lượn sóng + nhánh lá (từ logo) ở Hero/khối đen, ✦ trong `StarDivider` (tĩnh). Không animation lặp vô hạn.
-- **Kính mờ (glass) trang trí**: chỉ header dính khi cuộn dùng `glass-panel`. Chip trên ảnh dùng nền `paper` đặc.
+- **Kính mờ (glass) trang trí**: không dùng. Header dính khi cuộn dùng `glass-panel` nhưng giờ là nền `paper` **đục** (01/12/2026 — nền trong mờ làm menu bị chìm khi cuộn qua Hero). Chip trên ảnh dùng nền `paper` đặc.
 - **Lưới icon-tiêu đề-mô tả giống hệt nhau** lặp lại nội dung đã có (ví dụ 3 ô Gọi/Zalo/Messenger trong Bảng giá). Kênh liên hệ dạng nút to chỉ có ở cụm nút nổi + section Liên hệ; nơi khác dùng link chữ.
 - **Căn lề tiêu đề** (nới 30/11/2026 theo yêu cầu dev): tiêu đề section được chọn `left` / `split` / `center` qua prop `align` của `SectionHeading`; nội dung đi kèm (chip lọc…) căn theo tiêu đề. Vẫn tránh căn giữa tràn lan cả khối nội dung dài — đoạn văn nhiều dòng giữ căn trái.
+- **Ngoại lệ đã duyệt (01/12/2026, theo yêu cầu dev)** — chỉ ở Hero, không nhân rộng: H1 có hiệu ứng chữ cuộn khi hover (`components/ui/TextRoll.tsx`, CSS thuần); nhánh lá Hero nổi bồng bềnh lặp vô hạn (`.deco-float`). Đoạn dẫn Hero có dải sáng lướt lặp (`components/ui/ShinyText.tsx`, nghỉ 3s giữa các lượt). Ảnh minh hoạ Bảng giá nghiêng 3D + dải sáng/vệt loá kim loại theo con trỏ (`components/ui/ReflectiveCard.tsx`, WebGL2). Cả hai tắt khi reduced motion.
 - Copy không bịa ý ("đã làm tại Lumie" với ảnh chưa xác nhận nguồn, "trong 1 phút"...).
 
 ## R10. Hoàn thành một việc

@@ -175,11 +175,11 @@ h4 {
   max-width: 36rem;
 }
 
-/* Glassmorphism utility */
+
+/* Header dính khi cuộn: nền paper ĐỤC (không còn kính mờ) — trước đây nền 86% + blur làm chữ H1 / ảnh
+   Hero lớn lộ qua thành mảng xám sau menu, menu trông bị chìm (yêu cầu dev 01/12/2026). Giữ tên lớp cho Header. */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  background: var(--paper);
 }
 
 /* Ẩn thanh cuộn nhưng vẫn cuộn được (dải chip lọc trên mobile) */
@@ -316,6 +316,45 @@ h4 {
   animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Hoạ tiết nhánh lá Hero nổi bồng bềnh như trên mặt nước: nhấp nhô + lắc nhẹ.
+   Dùng `transform` nên cộng dồn với utility rotate-/scale- của Tailwind v4 (thuộc tính rotate/scale riêng).
+   Ngoại lệ R14 "không animation lặp vô hạn" — chỉ cho nhánh lá Hero, theo yêu cầu dev 01/12/2026. */
+@keyframes deco-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate3d(0.15rem, -0.4rem, 0) rotate(2deg);
+  }
+
+  50% {
+    transform: translate3d(0, -0.6rem, 0) rotate(-1deg);
+  }
+
+  75% {
+    transform: translate3d(-0.15rem, -0.25rem, 0) rotate(-2.5deg);
+  }
+}
+
+.deco-float {
+  animation: deco-float 7s ease-in-out infinite;
+  transform-origin: 50% 0%;
+}
+
+/* ShinyText (components/ui/ShinyText.tsx): chữ tô bằng gradient, dải sáng lướt qua do JS vẽ.
+   Ngoại lệ R14 "không animation lặp vô hạn" — chỉ cho đoạn dẫn Hero, theo yêu cầu dev 01/12/2026. */
+.shiny-text {
+  position: relative;
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 @media (scripting: none) {
   [data-reveal] {
     opacity: 1;
@@ -342,7 +381,8 @@ h4 {
   }
 
   .lightbox-fade,
-  .card-in {
+  .card-in,
+  .deco-float {
     animation: none;
   }
 }

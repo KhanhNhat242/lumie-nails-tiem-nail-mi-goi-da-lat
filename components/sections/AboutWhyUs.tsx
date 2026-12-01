@@ -6,14 +6,11 @@ import { site } from '@/data/site'
 import { galleryImage, type GalleryItem } from '@/data/gallery'
 import { nw } from '@/lib/typography'
 import { rd } from '@/lib/reveal'
-import { ArrowRightIcon } from '@/components/ui/Icons'
 
 type Usp = {
   title: string
   text: string
   image: GalleryItem
-  /** Mục có link thật (đánh giá) */
-  href?: string
 }
 
 /** 5 USP theo phiếu (REQUIREMENTS mục 5) — mỗi USP gắn một ảnh minh hoạ ở cụm bên trái */
@@ -42,18 +39,53 @@ const usps: Usp[] = [
     title: `${site.rating.recommendPercent}% khách đề xuất`,
     text: `Trên ${site.rating.reviewCount} đánh giá thật tại Fanpage ${site.name}.`,
     image: galleryImage('trang-guong-tim-ngoc-trai'),
-    href: '#danh-gia',
   },
 ]
 
-/** Cụm ảnh 2 cột so le: cột trái (lệch xuống) 2 ảnh dọc, cột phải 3 ảnh vuông */
-const columns: { items: number[]; aspect: string; offset: string }[] = [
-  { items: [0, 3], aspect: 'aspect-[4/5]', offset: 'pt-16' },
-  { items: [1, 2, 4], aspect: 'aspect-[5/4]', offset: '' },
+/**
+ * Cụm ảnh "cột lệch" (tham khảo moodboard dev gửi): 3 cột rộng khác nhau, bắt đầu ở độ cao khác nhau.
+ * Cụm chiếm 7/12 cột từ xl (lg: 6/12 để tiêu đề bên phải không bẻ dòng); tỉ lệ khung đã nhân 7/6 so với bản 6/12 để rộng hơn mà tổng chiều cao giữ nguyên.
+ * Cột 1 một ảnh dọc cao · cột 2 ảnh vuông nhỏ thụt vào + ảnh dọc · cột 3 hai ảnh chồng (cao nhất).
+ * Ô nhỏ nhất gắn USP có mô tả ngắn nhất (mô tả hiện đè lên ảnh khi chọn).
+ */
+const columns: { items: { i: number; className: string; compact?: boolean }[]; className: string }[] = [
+  { items: [{ i: 0, className: 'aspect-[7/9]' }], className: 'mt-[19%]' },
+  {
+    items: [
+      { i: 4, className: 'aspect-[7/6] w-[88%] self-end', compact: true },
+      { i: 1, className: 'aspect-[14/15]' },
+    ],
+    className: 'mt-[29%]',
+  },
+  {
+    items: [
+      { i: 2, className: 'aspect-[35/36]' },
+      { i: 3, className: 'aspect-[7/8]' },
+    ],
+    className: '',
+  },
 ]
 
-/** Một ảnh trong cụm: trắng đen mặc định, màu gốc khi USP tương ứng đang chọn, mờ đi khi USP khác đang chọn */
-function Photo({ usp, on, dim, className, sizes }: { usp: Usp; on: boolean; dim: boolean; className: string; sizes: string }) {
+/**
+ * Một ảnh trong cụm: trắng đen mặc định, màu gốc khi USP tương ứng đang chọn, mờ đi khi USP khác đang chọn.
+ * `caption`: hiện mô tả USP đè lên chân ảnh khi đang chọn (chỉ cụm ảnh desktop — ảnh đủ lớn).
+ */
+function Photo({
+  usp,
+  on,
+  dim,
+  className,
+  sizes,
+  caption = false,
+}: {
+  usp: Usp
+  on: boolean
+  dim: boolean
+  className: string
+  sizes: string
+  /** true: mô tả cỡ thường · 'compact': ô nhỏ — chữ nhỏ hơn, lề hẹp hơn */
+  caption?: boolean | 'compact'
+}) {
   return (
     <div
       className={`relative overflow-hidden bg-line shadow-soft transition-[opacity] duration-300 ${className} ${
@@ -68,13 +100,29 @@ function Photo({ usp, on, dim, className, sizes }: { usp: Usp; on: boolean; dim:
         sizes={sizes}
         className={`object-cover transition-[filter] duration-300 ${on ? 'grayscale-0' : 'grayscale'}`}
       />
+      {caption ? (
+        <span
+          className={`absolute inset-0 flex items-end bg-gradient-to-t from-ink/85 via-ink/60 via-55% to-ink/25 transition-opacity duration-300 ${caption === 'compact' ? 'p-3' : 'p-4 xl:p-5'} ${
+            on ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <span
+            className={`block leading-snug text-paper transition-transform duration-300 ${caption === 'compact' ? 'text-xs' : 'text-sm xl:text-[0.95rem]'} ${
+              on ? 'translate-y-0' : 'translate-y-2'
+            }`}
+          >
+            {nw(usp.text)}
+          </span>
+        </span>
+      ) : null}
     </div>
   )
 }
 
 /**
- * Giới thiệu & USP dạng "danh sách ↔ cụm ảnh": mặc định cụm ảnh trắng đen;
- * hover / focus / chạm vào một mục bên phải → mục đó đậm lên, ảnh tương ứng hiện màu gốc.
+ * Giới thiệu & USP dạng "danh sách ↔ cụm ảnh": bên phải chỉ 5 tiêu đề, cụm ảnh mặc định trắng đen;
+ * hover / focus / chạm một tiêu đề → tiêu đề đậm lên, ảnh tương ứng hiện màu gốc + mô tả đè lên ảnh
+ * (desktop). Mobile/tablet: mô tả mở ra dưới tiêu đề đang chọn.
  * Mỗi mục là nút thật (aria-pressed) nên hover không phải "hover giả" (CLAUDE.md R14).
  */
 export default function AboutWhyUs() {
@@ -96,18 +144,22 @@ export default function AboutWhyUs() {
         ))}
       </div>
 
-      {/* ---------- Desktop: cụm ảnh so le bên trái ---------- */}
-      <div aria-hidden className="hidden grid-cols-2 gap-4 lg:col-span-5 lg:grid">
+      {/* ---------- Desktop: cụm ảnh cột lệch bên trái ---------- */}
+      <div
+        aria-hidden
+        className="hidden grid-cols-[0.92fr_1fr_1.08fr] items-start gap-3 lg:col-span-6 lg:grid xl:col-span-7 xl:gap-4"
+      >
         {columns.map((col, c) => (
-          <div key={c} data-reveal="up" style={rd(c * 120)} className={`flex flex-col gap-4 ${col.offset}`}>
-            {col.items.map((i) => (
+          <div key={c} data-reveal="up" style={rd(c * 120)} className={`flex flex-col gap-3 xl:gap-4 ${col.className}`}>
+            {col.items.map(({ i, className, compact }) => (
               <Photo
                 key={i}
                 usp={usps[i]}
                 on={active === i}
                 dim={active !== null && active !== i}
-                className={`rounded-2xl ${col.aspect}`}
-                sizes="(min-width: 1536px) 20vw, 22vw"
+                className={`rounded-2xl ${className}`}
+                sizes="(min-width: 1536px) 18vw, 20vw"
+                caption={compact ? 'compact' : true}
               />
             ))}
           </div>
@@ -119,7 +171,7 @@ export default function AboutWhyUs() {
         data-reveal="up"
         style={rd(160)}
         onMouseLeave={() => setActive(null)}
-        className="flex flex-col gap-1 lg:col-span-7 lg:col-start-6 xl:col-span-6 xl:col-start-7"
+        className="flex flex-col gap-1 lg:col-span-6 lg:col-start-7 xl:col-span-5 xl:col-start-8"
       >
         {usps.map((u, i) => {
           const on = active === i
@@ -148,26 +200,21 @@ export default function AboutWhyUs() {
                   >
                     {nw(u.title)}
                   </span>
+                  {/* Desktop: mô tả hiện đè lên ảnh; mobile/tablet: ảnh quá nhỏ → mô tả mở ra dưới tiêu đề
+                      khi chọn. Cả hai bản hiển thị đều aria-hidden — trình đọc màn hình đọc bản sr-only này. */}
+                  <span className="sr-only">{u.text}</span>
                   <span
-                    className={`mt-1.5 block text-[0.95rem] leading-relaxed transition-colors duration-300 ${
-                      dim ? 'text-ink/35' : 'text-muted'
+                    aria-hidden
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 lg:hidden ${
+                      on ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                     }`}
                   >
-                    {nw(u.text)}
+                    <span className="overflow-hidden">
+                      <span className="block pt-1.5 text-[0.95rem] leading-relaxed text-muted">{nw(u.text)}</span>
+                    </span>
                   </span>
                 </span>
               </button>
-              {u.href ? (
-                <a
-                  href={u.href}
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
-                  className="ml-12 inline-flex h-11 items-center gap-2 text-sm font-medium text-ink underline-offset-4 transition-colors duration-200 hover:text-rose hover:underline sm:ml-13"
-                >
-                  Đọc đánh giá
-                  <ArrowRightIcon className="h-4 w-4" />
-                </a>
-              ) : null}
             </li>
           )
         })}

@@ -10,11 +10,11 @@ import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon 
 
 type Filter = 'all' | GalleryTag
 
-/** 12 chia hết cho 2, 3, 4 cột → hàng cuối luôn đầy ở chế độ "Tất cả" */
-const PAGE = 12
+/** "Tất cả": mỗi lần hiện 1 cụm ghép ảnh (= COLLAGE_SIZE ảnh) */
+const PAGE = 7
 
-/** Các kiểu hiển thị dạng "xoè quạt" (PhotoFan); kiểu khác + "Tất cả" dùng lưới có phân trang */
-const FAN_TAGS: readonly Filter[] = ['mat-meo', 'trang-guong', 'ombre', 'loang']
+/** Độ trễ tối đa khi xoè ảnh — kiểu nhiều ảnh (Vẽ/Nặn ~16) không phải chờ quá lâu */
+const FAN_MAX_DELAY_STEPS = 10
 
 const tagLabel = (id: GalleryTag) => GALLERY_TAGS.find((t) => t.id === id)?.label ?? id
 
@@ -28,7 +28,8 @@ export default function GalleryGrid() {
     [filter],
   )
   const shown = items.slice(0, visible)
-  const isFan = FAN_TAGS.includes(filter)
+  // Mọi kiểu nail hiển thị dạng "xoè quạt"; chỉ "Tất cả" dùng lưới có phân trang
+  const isFan = filter !== 'all'
   const current = openIndex !== null ? items[openIndex] : null
 
   const counts = useMemo(() => {
@@ -105,23 +106,19 @@ export default function GalleryGrid() {
       </div>
 
       {!isFan ? (
-        // "Tất cả" + Charm / French / Bánh kẹo / Vẽ-Nặn: lưới như cũ, có phân trang
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-6">
-          {shown.map((item, i) => (
-            <li key={`${filter}-${item.id}`} className="card-in" style={{ animationDelay: `${(i % PAGE) * 40}ms` }}>
-              <button
-                type="button"
-                onClick={() => setOpenIndex(i)}
-                className="group relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-cream text-left shadow-soft transition-shadow duration-300 hover:shadow-soft-lg lg:rounded-2xl"
-                aria-label={`Xem lớn mẫu ${item.title}`}
-              >
-                <CardContent item={item} zoom sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 50vw" />
-              </button>
-            </li>
+        // "Tất cả": các cụm ghép ảnh so le, có phân trang
+        <div className="flex flex-col gap-8 lg:gap-12">
+          {Array.from({ length: Math.ceil(shown.length / COLLAGE_SIZE) }, (_, c) => (
+            <Collage
+              key={c}
+              items={shown.slice(c * COLLAGE_SIZE, (c + 1) * COLLAGE_SIZE)}
+              offset={c * COLLAGE_SIZE}
+              onOpen={setOpenIndex}
+            />
           ))}
-        </ul>
+        </div>
       ) : (
-        // Mắt mèo / Tráng gương / Ombre / Loang: ảnh xoè ra từ một chồng, hiện tất cả (≤ 8 ảnh/kiểu)
+        // Từng kiểu nail: ảnh xoè ra từ một chồng, hiện tất cả ảnh của kiểu đó
         <PhotoFan key={filter} items={items} onOpen={setOpenIndex} />
       )}
 
@@ -226,7 +223,19 @@ export default function GalleryGrid() {
 }
 
 /** Nội dung thẻ ảnh dùng chung cho lưới "Tất cả" và kiểu xoè */
-function CardContent({ item, sizes, zoom = false }: { item: GalleryItem; sizes: string; zoom?: boolean }) {
+function CardContent({
+  item,
+  sizes,
+  zoom = false,
+  caption = 'always',
+}: {
+  item: GalleryItem
+  sizes: string
+  zoom?: boolean
+  /** 'hover': tên mẫu + lớp tối chỉ hiện khi hover/focus (ô nhỏ trong cụm ghép không đủ chỗ cho chữ) */
+  caption?: 'always' | 'hover'
+}) {
+  const reveal = caption === 'hover' ? 'opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100' : ''
   return (
     <>
       <Image
@@ -237,14 +246,164 @@ function CardContent({ item, sizes, zoom = false }: { item: GalleryItem; sizes: 
         sizes={sizes}
         className={`object-cover ${zoom ? 'transition-transform duration-500 ease-out group-hover:scale-[1.05]' : ''}`}
       />
-      <span className="absolute inset-0 bg-gradient-to-t from-ink/65 via-ink/0 via-45% to-transparent" />
+      <span className={`absolute inset-0 bg-gradient-to-t from-ink/65 via-ink/0 via-45% to-transparent ${reveal}`} />
       <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 lg:p-4">
-        <span className="text-[0.78rem] leading-snug font-medium text-paper lg:text-sm">{nw(item.title)}</span>
+        <span className={`min-w-0 text-[0.78rem] leading-snug font-medium text-paper lg:text-sm ${reveal}`}>{nw(item.title)}</span>
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper/90 text-ink transition-transform duration-300 group-hover:scale-110 group-hover:bg-blush">
           <ExpandIcon className="h-3.5 w-3.5" />
         </span>
       </span>
     </>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* "Tất cả": cụm ghép ảnh so le                                          */
+/* ------------------------------------------------------------------ */
+
+type Box = { x: number; y: number; w: number; h: number }
+type Accent = Box & { slot: number; tone: 'ink' | 'blush' | 'stone' }
+type Template = { slots: Box[]; accents: Accent[]; /** thứ tự ưu tiên khi cụm thiếu ảnh */ priority: number[] }
+
+const COLLAGE_SIZE = 7
+
+/**
+ * Desktop (≥ lg): cột lệch cao thấp, ảnh lớn ở giữa, ô vuông màu đặc điểm xuyết.
+ * Toạ độ theo đơn vị tự do — được quy về % của khung bao khi vẽ.
+ */
+const DESKTOP: Template = {
+  slots: [
+    { x: 21, y: 106, w: 80, h: 80 },
+    { x: 108, y: 46, w: 140, h: 140 },
+    { x: 153, y: 193, w: 96, h: 96 },
+    { x: 259, y: 62, w: 167, h: 168 },
+    { x: 436, y: 1, w: 96, h: 96 },
+    { x: 436, y: 107, w: 140, h: 140 },
+    { x: 587, y: 107, w: 96, h: 96 },
+  ],
+  accents: [
+    { x: 2, y: 172, w: 14, h: 14, slot: 0, tone: 'ink' },
+    { x: 104, y: 193, w: 42, h: 42, slot: 2, tone: 'blush' },
+    { x: 541, y: 74, w: 24, h: 24, slot: 4, tone: 'stone' },
+    { x: 585, y: 223, w: 24, h: 24, slot: 6, tone: 'ink' },
+  ],
+  priority: [3, 1, 5, 2, 4, 0, 6],
+}
+
+/** Mobile / tablet: 2 cột so le cho cùng 7 ảnh */
+const MOBILE: Template = {
+  slots: [
+    { x: 0, y: 10, w: 46, h: 46 },
+    { x: 50, y: 0, w: 50, h: 62 },
+    { x: 12, y: 60, w: 34, h: 34 },
+    { x: 50, y: 66, w: 32, h: 32 },
+    { x: 0, y: 98, w: 46, h: 46 },
+    { x: 50, y: 102, w: 46, h: 46 },
+    { x: 16, y: 148, w: 30, h: 30 },
+  ],
+  accents: [
+    { x: 0, y: 60, w: 8, h: 8, slot: 2, tone: 'ink' },
+    { x: 86, y: 66, w: 12, h: 12, slot: 3, tone: 'blush' },
+    { x: 50, y: 152, w: 10, h: 10, slot: 5, tone: 'stone' },
+  ],
+  priority: [1, 0, 2, 3, 4, 5, 6],
+}
+
+const ACCENT_TONE: Record<Accent['tone'], string> = {
+  ink: 'bg-ink',
+  blush: 'bg-blush',
+  stone: 'bg-line-strong/35',
+}
+
+/** Chọn vị trí cho n ảnh (n ≤ 7) rồi quy toạ độ về % của khung bao → cụm thiếu ảnh vẫn gọn, căn giữa */
+function placeCollage(t: Template, n: number) {
+  const used = t.priority.slice(0, n).sort((a, b) => a - b)
+  const accents = t.accents.filter((a) => used.includes(a.slot))
+  const all: Box[] = [...used.map((i) => t.slots[i]), ...accents]
+  const minX = Math.min(...all.map((b) => b.x))
+  const minY = Math.min(...all.map((b) => b.y))
+  const W = Math.max(...all.map((b) => b.x + b.w)) - minX
+  const H = Math.max(...all.map((b) => b.y + b.h)) - minY
+  const pct = (b: Box) => ({
+    x: `${((b.x - minX) / W) * 100}%`,
+    y: `${((b.y - minY) / H) * 100}%`,
+    w: `${(b.w / W) * 100}%`,
+    h: `${(b.h / H) * 100}%`,
+    vw: Math.round((b.w / W) * 92), // bề rộng xấp xỉ theo vw cho `sizes`
+  })
+  return {
+    aspect: `${W} / ${H}`,
+    slots: used.map((i) => pct(t.slots[i])),
+    accents: accents.map((a) => ({ ...pct(a), tone: a.tone })),
+  }
+}
+
+/**
+ * Một cụm ≤ 7 ảnh. Một DOM duy nhất: vị trí mobile / desktop truyền qua biến CSS
+ * (--m* / --d*), đổi ở breakpoint lg. Ô vuông màu chỉ trang trí (aria-hidden, tĩnh).
+ */
+function Collage({ items, offset, onOpen }: { items: GalleryItem[]; offset: number; onOpen: (i: number) => void }) {
+  const d = placeCollage(DESKTOP, items.length)
+  const m = placeCollage(MOBILE, items.length)
+
+  return (
+    <div
+      className="relative mx-auto aspect-(--ma) w-full max-w-[34rem] lg:aspect-(--da) lg:max-w-none"
+      style={{ '--ma': m.aspect, '--da': d.aspect } as CSSProperties}
+    >
+      <div aria-hidden>
+        {m.accents.map((a, i) => (
+          <span
+            key={`m${i}`}
+            className={`absolute rounded-md lg:hidden ${ACCENT_TONE[a.tone]}`}
+            style={{ left: a.x, top: a.y, width: a.w, height: a.h }}
+          />
+        ))}
+        {d.accents.map((a, i) => (
+          <span
+            key={`d${i}`}
+            className={`absolute hidden rounded-md lg:block ${ACCENT_TONE[a.tone]}`}
+            style={{ left: a.x, top: a.y, width: a.w, height: a.h }}
+          />
+        ))}
+      </div>
+
+      <ul className="absolute inset-0">
+        {items.map((item, i) => (
+          <li
+            key={item.id}
+            className="card-in absolute top-(--my) left-(--mx) h-(--mh) w-(--mw) lg:top-(--dy) lg:left-(--dx) lg:h-(--dh) lg:w-(--dw)"
+            style={
+              {
+                '--mx': m.slots[i].x,
+                '--my': m.slots[i].y,
+                '--mw': m.slots[i].w,
+                '--mh': m.slots[i].h,
+                '--dx': d.slots[i].x,
+                '--dy': d.slots[i].y,
+                '--dw': d.slots[i].w,
+                '--dh': d.slots[i].h,
+                animationDelay: `${i * 50}ms`,
+              } as CSSProperties
+            }
+          >
+            <button
+              type="button"
+              onClick={() => onOpen(offset + i)}
+              className="group relative block h-full w-full overflow-hidden rounded-xl bg-cream text-left shadow-soft transition-shadow duration-300 hover:shadow-soft-lg lg:rounded-2xl"
+              aria-label={`Xem lớn mẫu ${item.title}`}
+            >
+              <CardContent
+                item={item}
+                zoom
+                caption="hover"
+                sizes={`(min-width: 1024px) ${d.slots[i].vw}vw, ${m.slots[i].vw}vw`}
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -324,7 +483,7 @@ function PhotoFan({ items, onOpen }: { items: GalleryItem[]; onOpen: (i: number)
                 width: `${cardW}rem`,
                 // Lúc đầu: mọi ảnh của hàng chồng ở giữa; sau đó bung ra vị trí (x, y)
                 translate: spread ? `calc(-50% + ${x}rem) ${y}rem` : `-50% ${r * rowH + 1}rem`,
-                transitionDelay: `${index * 70}ms`,
+                transitionDelay: `${Math.min(index, FAN_MAX_DELAY_STEPS) * 70}ms`,
                 // Ảnh bên phải nằm trên → phần trái (tên mẫu) của mọi ảnh đều lộ ra
                 '--z': String(10 + c),
               } as CSSProperties

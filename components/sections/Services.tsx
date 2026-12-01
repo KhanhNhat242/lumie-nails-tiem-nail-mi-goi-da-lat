@@ -1,13 +1,11 @@
 import Image from 'next/image'
-import { services, type ServiceGroup } from '@/data/services'
-import { galleryImage } from '@/data/gallery'
+import { services, serviceImage, type ServiceGroup } from '@/data/services'
 import { nw } from '@/lib/typography'
 import { rd } from '@/lib/reveal'
 import SectionHeading from '@/components/ui/SectionHeading'
 import StarDivider from '@/components/ui/StarDivider'
 import PrefillButton from '@/components/ui/PrefillButton'
 import { ArrowRightIcon } from '@/components/ui/Icons'
-import { LashIllustration, WashIllustration } from '@/components/ui/Deco'
 import ServicesRoll from '@/components/sections/ServicesRoll'
 
 /** Section 3 – 5 nhóm dịch vụ (#dich-vu) · nền paper */
@@ -18,7 +16,8 @@ export default function Services() {
       <div className="container-lumie">
         <SectionHeading
           title="Nail, mi và gội trong một lần ghé"
-          lead="Chọn một dịch vụ hoặc kết hợp nhiều nhóm – bấm “Chọn dịch vụ” để điền sẵn vào form đặt lịch."
+          lead=""
+          align="center-lg"
         />
 
         {/*
@@ -53,7 +52,7 @@ function ServiceCard({ service, index }: { service: ServiceGroup; index: number 
     ? 'aspect-[16/10] xl:aspect-auto xl:w-[46%]'
     : `aspect-[4/3] ${isLast ? 'sm:aspect-auto sm:w-1/2 lg:aspect-[4/3] lg:w-auto' : ''}`
 
-  const image = service.imageId ? galleryImage(service.imageId) : null
+  const image = serviceImage(service)
 
   return (
     <article
@@ -64,23 +63,14 @@ function ServiceCard({ service, index }: { service: ServiceGroup; index: number 
       <div className={`relative shrink-0 overflow-hidden bg-cream ${media}`}>
         {image ? (
           <Image
-            src={image.image}
-            alt={`${service.name} – mẫu ${image.title.toLowerCase()}`}
+            src={image.src}
+            alt={image.alt}
             fill
             placeholder="blur"
             sizes={isFeature ? '(min-width: 1280px) 22vw, (min-width: 640px) 50vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw'}
             className="object-cover"
           />
-        ) : (
-          // TODO: ảnh thật từ khách — minh hoạ nét vẽ tạm cho Mi / Gội
-          <div className="absolute inset-0 grid place-items-center">
-            {service.id === 'mi' ? (
-              <LashIllustration className="w-[58%] text-ink" />
-            ) : (
-              <WashIllustration className="w-[58%] text-ink" />
-            )}
-          </div>
-        )}
+        ) : null}
       </div>
 
       <div className={`flex flex-1 flex-col p-5 lg:p-6 ${isFeature ? 'xl:p-8' : ''}`}>
@@ -88,13 +78,6 @@ function ServiceCard({ service, index }: { service: ServiceGroup; index: number 
           {service.name}
         </h3>
         <p className="mt-2.5 text-[0.95rem] leading-relaxed text-muted">{nw(service.description)}</p>
-        <ul className="mt-4 flex flex-wrap gap-1.5">
-          {service.techniques.map((t) => (
-            <li key={t} className="rounded-full border border-line bg-cream px-2.5 py-1 text-xs text-ink/85">
-              {t}
-            </li>
-          ))}
-        </ul>
         <div className="mt-auto pt-5">
           <PrefillButton
             services={[service.id]}

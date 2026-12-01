@@ -2,12 +2,8 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { services } from '@/data/services'
-import { galleryImage } from '@/data/gallery'
+import { services, serviceImage } from '@/data/services'
 import { nw } from '@/lib/typography'
-import PrefillButton from '@/components/ui/PrefillButton'
-import { ArrowRightIcon } from '@/components/ui/Icons'
-import { LashIllustration, WashIllustration } from '@/components/ui/Deco'
 
 const N = services.length
 /** Góc giữa 2 mục liền nhau trên quỹ đạo (radian) */
@@ -20,8 +16,10 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 /**
  * Carousel "circular split roll" cho 5 nhóm dịch vụ (chỉ desktop > 1025px, không reduced motion —
  * ẩn/hiện bằng CSS ở Services.tsx). Khung được ghim bằng `position: sticky`; khi cuộn,
- * tên nhóm (trái) và thẻ dịch vụ (phải) xoay theo hai quỹ đạo tròn đối xứng.
+ * tên nhóm (trái) và thẻ dịch vụ (phải) xoay theo hai quỹ đạo tròn đối xứng, ngược chiều nhau:
+ * tên nhóm trôi từ trên xuống, thẻ dịch vụ trôi từ dưới lên.
  * Mục ở vị trí focus to nhất, rõ nhất, nằm trên cùng; mục xa nhỏ và mờ dần.
+ * Thẻ chỉ gồm ảnh + mô tả đè lên chân ảnh (tên nhóm đã có ở bánh xe trái).
  * JS thuần (không GSAP — CLAUDE.md R5): transform gán trực tiếp trong requestAnimationFrame.
  */
 export default function ServicesRoll() {
@@ -59,9 +57,10 @@ export default function ServicesRoll() {
 
         const title = titleRefs.current[i]
         if (title) {
-          // Tâm quỹ đạo nằm ngoài mép trái → tên xa tâm lùi sang trái
+          // Tâm quỹ đạo nằm ngoài mép trái → tên xa tâm lùi sang trái.
+          // Quay ngược chiều thẻ bên phải: mục kế tiếp nằm phía TRÊN, cuộn xuống thì tên trôi từ trên xuống
           const x = rTitle * (Math.cos(a) - 1)
-          const y = rTitle * Math.sin(a)
+          const y = -rTitle * Math.sin(a)
           title.style.transform = `translate3d(${x}px, calc(${y}px - 50%), 0) scale(${Math.max(0.5, 1 - 0.45 * k)})`
           title.style.opacity = String(Math.max(0, 1 - 0.55 * k))
           title.style.zIndex = z
@@ -149,7 +148,7 @@ export default function ServicesRoll() {
           {/* ---------- Phải: thẻ dịch vụ trên quỹ đạo ---------- */}
           <div className="relative col-span-7">
             {services.map((s, i) => {
-              const image = s.imageId ? galleryImage(s.imageId) : null
+              const image = serviceImage(s)
               const isActive = active === i
               return (
                 <article
@@ -164,45 +163,22 @@ export default function ServicesRoll() {
                   <div className="relative min-h-0 flex-1 overflow-hidden bg-cream">
                     {image ? (
                       <Image
-                        src={image.image}
-                        alt={`${s.name} – mẫu ${image.title.toLowerCase()}`}
+                        src={image.src}
+                        alt={image.alt}
                         fill
                         placeholder="blur"
                         sizes="27rem"
                         className="object-cover"
                       />
-                    ) : (
-                      // TODO: ảnh thật từ khách — minh hoạ nét vẽ tạm cho Mi / Gội
-                      <div className="absolute inset-0 grid place-items-center">
-                        {s.id === 'mi' ? (
-                          <LashIllustration className="h-[70%] max-w-[58%] text-ink" />
-                        ) : (
-                          <WashIllustration className="h-[70%] max-w-[58%] text-ink" />
-                        )}
-                      </div>
-                    )}
-                  </div>
+                    ) : null}
 
-                  <div className="shrink-0 p-6">
-                    <h3 className="font-serif text-[1.6rem] leading-tight text-ink">{s.name}</h3>
-                    <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{nw(s.description)}</p>
-                    <ul className="mt-3.5 flex flex-wrap gap-1.5">
-                      {s.techniques.map((t) => (
-                        <li key={t} className="rounded-full border border-line bg-cream px-2.5 py-1 text-xs text-ink/85">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-                    <PrefillButton
-                      services={[s.id]}
-                      ariaLabel={`Chọn dịch vụ ${s.name} và đặt lịch`}
-                      className="mt-3 inline-flex h-11 items-center gap-2 rounded-full text-sm font-medium text-ink underline-offset-4 transition-colors duration-200 hover:text-rose hover:underline active:scale-[0.98]"
-                    >
-                      Chọn dịch vụ
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-paper">
-                        <ArrowRightIcon className="h-3.5 w-3.5" />
-                      </span>
-                    </PrefillButton>
+                    {/* Tên nhóm đã hiện ở bánh xe bên trái → chỉ giữ cho trình đọc màn hình */}
+                    <h3 className="sr-only">{s.name}</h3>
+
+                    {/* Mô tả đè lên chân ảnh */}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/55 to-transparent px-6 pt-20 pb-6">
+                      <p className="text-[1.05rem] leading-relaxed text-paper">{nw(s.description)}</p>
+                    </div>
                   </div>
                 </article>
               )

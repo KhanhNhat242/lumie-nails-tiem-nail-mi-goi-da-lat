@@ -18,7 +18,8 @@ export default function Booking() {
   return (
     <section id="dat-lich" className="relative bg-cream py-18 lg:py-28">
       <div className="container-lumie grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-        <div className="lg:col-span-5">
+        {/* Desktop: cột chữ dính ngay dưới header (header khi cuộn cao 4rem → top 6rem) trong phạm vi section */}
+        <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <SectionHeading
             align="left"
             title={'Chọn dịch vụ, ngày giờ rồi gửi cho tiệm'}
@@ -39,24 +40,6 @@ export default function Booking() {
               </li>
             ))}
           </ol>
-
-          <figure
-            data-reveal="up"
-            style={rd(300)}
-            className="mt-10 hidden max-w-[26rem] lg:block"
-          >
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-              <Image
-                src={photo.image}
-                alt={`Mẫu nail ${photo.title.toLowerCase()}`}
-                fill
-                placeholder="blur"
-                sizes="22rem"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="mt-3 text-sm text-muted">{photo.title}</figcaption>
-          </figure>
         </div>
 
         <div data-reveal="up" style={rd(100)} className="lg:col-span-7">

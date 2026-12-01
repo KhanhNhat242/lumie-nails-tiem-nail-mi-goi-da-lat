@@ -10,8 +10,9 @@ export default function About() {
     <section id="gioi-thieu" className="relative bg-cream py-16 lg:py-26">
       <div className="container-lumie">
         <SectionHeading
-          title={'Vì sao các nàng Đà Lạt chọn Lumie'}
-          lead="Một tiệm nhỏ ở 26 Lý Tự Trọng: làm nail, mi và gội trong không gian riêng, không vội vàng."
+          title={'Vì sao các nàng Đà Lạt chọn Lumie'}
+          lead=""
+          align="center"
         />
         <AboutWhyUs />
       </div>
